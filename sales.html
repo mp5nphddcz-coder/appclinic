@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فروش</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#cf1526">
+  <style>
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin-top:.6rem}
+    .card{border:1px solid #e5edf5;border-radius:10px;padding:.6rem;background:#fff}
+    .money{font-weight:700;font-size:1.2rem}
+    .muted{color:#6b7b8c}
+    @media (max-width:700px){ main.workspace{grid-template-columns:1fr} }
+  </style>
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+<header class="top-nav">\n  <img class="brand-logo" src="assets/brand-logo.jpg" alt="Clinic Logo">
+  <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+  <h2>فروش</h2>
+</header>
+
+<main class="workspace">
+  <section class="panel">
+    <div class="list-toolbar">
+      <div class="filters">
+        <label>از<input type="text" class="jdate" id="from"></label>
+        <label>تا<input type="text" class="jdate" id="to"></label>
+        <label>پزشک/اپراتور<input type="text" id="f-provider" placeholder="همه"></label>
+        <label>خدمت<input type="text" id="f-service" placeholder="همه"></label>
+        <label>کُد مشتری<input type="text" id="f-code" placeholder="مثلاً 12"></label>
+        <button id="apply" class="btn-primary"><i class="fa-solid fa-filter"></i> اعمال فیلتر</button>
+        <button id="clear" class="btn-secondary">پاک‌سازی</button>
+      </div>
+      <div class="actions">
+        <button id="export" class="btn-secondary"><i class="fa-solid fa-file-export"></i> خروجی CSV</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="muted">تعداد فاکتور</div><div id="kpi-count" class="money">0</div></div>
+      <div class="card"><div class="muted">جمع فروش ناخالص</div><div id="kpi-gross" class="money">0</div></div>
+      <div class="card"><div class="muted">تخفیف جشنواره</div><div id="kpi-discount" class="money">0</div></div>
+      <div class="card"><div class="muted">فروش خالص</div><div id="kpi-net" class="money">0</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="list-toolbar"><div class="filters"><span class="muted">لیست فروش</span></div></div>
+    <table class="data-table" id="sales-table">
+      <thead><tr><th>تاریخ</th><th>فاکتور</th><th>خدمت</th><th>پزشک/اپراتور</th><th>مشتری</th><th>کُد</th><th>قیمت پایه</th><th>قیمت جشنواره</th><th>مبلغ نهایی</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="list-toolbar"><div class="filters"><span class="muted">پیوت خدمت</span></div></div>
+    <table class="data-table" id="pivot-service">
+      <thead><tr><th>خدمت</th><th>تعداد</th><th>فروش خالص</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="list-toolbar"><div class="filters"><span class="muted">پیوت پزشک/اپراتور</span></div></div>
+    <table class="data-table" id="pivot-provider">
+      <thead><tr><th>پزشک/اپراتور</th><th>تعداد</th><th>فروش خالص</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="js/sales.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
+<script src="js/ir-dates.js"></script>
+<script src="js/jdate.js"></script>
+
+  <script>
+    // Minimal patch v2: remove ONLY 'ثبت چک/اقساط' button/link; keep 'فروش اقساطی'
+    document.addEventListener('DOMContentLoaded', function(){
+      const isChecksButton = (el) => {
+        if (!el || !el.innerText) return false;
+        const t = el.innerText.replace(/\s+/g,' ').trim();
+        // must include both 'ثبت' and 'چک' (optionally 'اقساط'); this will NOT match 'فروش اقساطی'
+        return /ثبت/.test(t) && /چک/.test(t);
+      };
+      document.querySelectorAll('button, a').forEach(function(el){
+        if (isChecksButton(el)) {
+          if (el.tagName === 'A' && el.parentElement && el.parentElement.tagName === 'LI') {
+            el.parentElement.remove();
+          } else {
+            el.remove();
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>
+

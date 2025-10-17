@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پرونده مشتری</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#cf1526">
+  <style>
+    .tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+    .tabs .tab{border:1px solid #cfe3ff;background:#eef5ff;border-radius:8px;padding:.3rem .6rem;cursor:pointer}
+    .tabs .tab.active{background:#0f6aa5;color:#fff;border-color:#0f6aa5}
+    .section{display:none}
+    .section.show{display:block}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+    @media (max-width:900px){ .two-col{grid-template-columns:1fr} main.workspace{grid-template-columns:1fr} }
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.4rem}
+    .photo-card{border:1px solid #e5edf5;border-radius:10px;padding:.3rem;background:#fff}
+  </style>
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+<header class="top-nav">\n  <img class="brand-logo" src="assets/brand-logo.jpg" alt="Clinic Logo">
+  <a href="records.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+  <h2 id="rec-title">پرونده مشتری</h2>
+  <div style="margin-inline-start:auto">
+    <button id="toggleView" class="btn-secondary">نمای ساده</button>
+    <button id="printRec" class="btn-secondary"><i class="fa-solid fa-print"></i> چاپ</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="panel">
+    <div class="tabs">
+      <div class="tab active" data-sec="overview">نمای کلی</div>
+      <div class="tab" data-sec="medical">پزشکی/فیشیال</div>
+      <div class="tab" data-sec="services">سوابق خدمات</div>
+      <div class="tab" data-sec="financial">مالی</div>
+      <div class="tab" data-sec="files">فایل‌ها/تصاویر</div>
+      <div class="tab" data-sec="notes">یادداشت‌ها</div>
+    </div>
+  </section>
+
+  <!-- Overview -->
+  <section id="sec-overview" class="panel section show">
+    <div class="two-col">
+      <div>
+        <h3>اطلاعات مشتری</h3>
+        <table class="data-table">
+          <tbody id="ov-info"></tbody>
+        </table>
+      </div>
+      <div>
+        <h3>وضعیت فعلی</h3>
+        <table class="data-table">
+          <tbody id="ov-status"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Medical / Facial -->
+  <section id="sec-medical" class="panel section">
+    <h3>پرونده پزشکی و فیشیال</h3>
+    <form id="med-form" class="form-grid">
+      <label>داروهای مصرفی<textarea id="f-medications"></textarea></label>
+      <label>حساسیت‌ها<textarea id="f-allergies"></textarea></label>
+      <label>موارد منع مصرف<textarea id="f-contra"></textarea></label>
+      <label>سوابق خدمات/عمل‌ها<textarea id="f-history"></textarea></label>
+      <label>خدمات مورد نیاز/پیشنهادی<textarea id="f-needed"></textarea></label>
+      <label>فرد تماس اضطراری<input type="text" id="f-emergency"></label>
+      <label>نوع پوست<select id="f-skinType"><option></option><option>خشک</option><option>چرب</option><option>مختلط</option><option>نرمال</option><option>حساس</option></select></label>
+      <label>نگرانی‌های پوستی<input type="text" id="f-skinConcerns" placeholder="آکنه، لک،..."></label>
+      <label>حساسیت/منع مصرف پوستی<textarea id="f-skinContra"></textarea></label>
+      <label>یادداشت پوستی<textarea id="f-skinNotes"></textarea></label>
+      <div style="grid-column:1/-1;display:flex;gap:.5rem;margin-top:.4rem">
+        <button class="btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> ذخیره پرونده</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Services history -->
+  <section id="sec-services" class="panel section">
+    <h3>سوابق خدمات</h3>
+    <table class="data-table" id="svc-table">
+      <thead><tr><th>تاریخ</th><th>خدمت</th><th>پزشک/اپراتور</th><th>تعداد</th><th>مبلغ</th><th>یادداشت</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Financial -->
+  <section id="sec-financial" class="panel section">
+    <h3>مالی</h3>
+    <div class="two-col">
+      <div>
+        <h4>پرداخت‌ها</h4>
+        <table class="data-table" id="pay-table">
+          <thead><tr><th>تاریخ</th><th>شرح</th><th>مبلغ</th><th>وضعیت</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h4>اقساط</h4>
+        <table class="data-table" id="inst-table">
+          <thead><tr><th>کد قرارداد</th><th>مانده</th><th>قسط</th><th>ماه‌ها</th><th>وضعیت</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Files / Photos -->
+  <section id="sec-files" class="panel section">
+    <h3>فایل‌ها و تصاویر</h3>
+    <form id="photo-form" style="margin-bottom:.5rem">
+      <input type="file" id="photo-input" multiple accept="image/*">
+      <input type="text" id="photo-label" placeholder="توضیح">
+      <button class="btn-secondary" type="submit"><i class="fa-solid fa-upload"></i> افزودن</button>
+    </form>
+    <div class="photo-grid" id="photo-grid"></div>
+  </section>
+
+  <!-- Notes -->
+  <section id="sec-notes" class="panel section">
+    <h3>یادداشت‌ها</h3>
+    <form id="note-form" class="form-grid">
+      <label>یادداشت جدید<textarea id="note-text" placeholder="یادداشت داخلی..."></textarea></label>
+      <div style="grid-column:1/-1"><button class="btn-primary" type="submit"><i class="fa-solid fa-plus"></i> افزودن یادداشت</button></div>
+    </form>
+    <table class="data-table" id="note-table">
+      <thead><tr><th>تاریخ</th><th>یادداشت</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="js/record.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
+<script src="js/ir-dates.js"></script>
+<script src="js/jdate.js"></script>
+
+  <script>
+    // Minimal patch v2: remove ONLY 'ثبت چک/اقساط' button/link; keep 'فروش اقساطی'
+    document.addEventListener('DOMContentLoaded', function(){
+      const isChecksButton = (el) => {
+        if (!el || !el.innerText) return false;
+        const t = el.innerText.replace(/\s+/g,' ').trim();
+        // must include both 'ثبت' and 'چک' (optionally 'اقساط'); this will NOT match 'فروش اقساطی'
+        return /ثبت/.test(t) && /چک/.test(t);
+      };
+      document.querySelectorAll('button, a').forEach(function(el){
+        if (isChecksButton(el)) {
+          if (el.tagName === 'A' && el.parentElement && el.parentElement.tagName === 'LI') {
+            el.parentElement.remove();
+          } else {
+            el.remove();
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>
+

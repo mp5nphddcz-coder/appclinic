@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فروش اقساطی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#cf1526">
+  <style>
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin-top:.6rem}
+    .card{border:1px solid #e5edf5;border-radius:10px;padding:.6rem;background:#fff}
+    .money{font-weight:700;font-size:1.1rem}
+    .muted{color:#6b7b8c}
+    .badge{background:#eef5ff;border:1px solid #cfe3ff;border-radius:8px;padding:.15rem .4rem;font-size:.85rem}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center}
+    .modal.show{display:flex}
+    .modal .box{background:#fff;max-width:960px;width:95%;border-radius:12px;padding:.8rem;max-height:92vh;overflow:auto}
+    @media (max-width:700px){ main.workspace{grid-template-columns:1fr} }
+  </style>
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+<header class="top-nav">\n  <img class="brand-logo" src="assets/brand-logo.jpg" alt="Clinic Logo">
+  <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+  <h2>فروش اقساطی</h2>
+</header>
+
+<main class="workspace">
+  <section class="panel">
+    <h3>قرارداد جدید</h3>
+    <form id="inst-form" class="form-grid">
+      <label>مشتری
+        <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap"><select id="inst-customer"></select><input id="inst-code-lookup" placeholder="کُد مشتری" style="width:9rem"><button id="inst-code-apply" class="btn-primary" type="button">یافتن با کُد</button><span id="inst-code-badge" class="muted" style="margin-right:.5rem"></span></div></select>
+      </label>
+      <label>خدمت/قرارداد
+        <input type="text" id="inst-service" placeholder="مثلاً پکیج لیزر ۶ جلسه">
+      </label>
+      <label>مبلغ کل (تومان)
+        <input type="number" id="inst-principal" min="0" step="1000" placeholder="مثلاً 20,000,000">
+      </label>
+      <label>پیش‌پرداخت (تومان)
+        <input type="number" id="inst-down" min="0" step="1000" placeholder="مثلاً 5,000,000">
+      </label>
+      <label>سود ماهانه (%) — حداکثر ۶
+        <input type="number" id="inst-rate" min="0" max="6" step="0.1" placeholder="مثلاً 3">
+      </label>
+      <label>تعداد اقساط (ماه)
+        <input type="number" id="inst-months" min="1" max="60" step="1" placeholder="مثلاً 6">
+      </label>
+      <label>تاریخ شروع
+        <input type="text" class="jdate" id="inst-start">
+      </label>
+      <div style="grid-column:1/-1;display:flex;gap:.5rem;margin-top:.6rem">
+        <button class="btn-primary" type="submit"><i class="fa-solid fa-plus"></i> ایجاد قرارداد</button>
+        <button class="btn-secondary" type="reset">پاک‌کردن</button>
+      </div>
+    </form>
+    <div class="cards">
+      <div class="card"><div class="muted">اصل پس از پیش‌پرداخت</div><div id="k-principal" class="money">0</div></div>
+      <div class="card"><div class="muted">قسط ماهانه تقریبی</div><div id="k-payment" class="money">0</div></div>
+      <div class="card"><div class="muted">سود کل تقریبی</div><div id="k-interest" class="money">0</div></div>
+      <div class="card"><div class="muted">مبلغ کل بازپرداخت</div><div id="k-total" class="money">0</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="list-toolbar">
+      <div class="filters">
+        <input type="search" id="q" placeholder="جست‌وجوی مشتری/خدمت">
+        <select id="status">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="active">فعال</option>
+          <option value="closed">تسویه شده</option>
+          <option value="overdue">معوق</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="export" class="btn-secondary"><i class="fa-solid fa-file-export"></i> خروجی CSV</button>
+      </div>
+    </div>
+    <table class="data-table" id="inst-table">
+      <thead>
+        <tr><th>شماره</th><th>مشتری</th><th>خدمت</th><th>مانده</th><th>قسط/ماه</th><th>اقساط</th><th>نرخ ماهانه</th><th>شروع</th><th>وضعیت</th><th>عملیات</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- جزئیات قرارداد -->
+<div class="modal" id="inst-modal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+      <h3 style="margin:0">جزئیات قرارداد</h3>
+      <button class="btn-secondary" data-close>بستن</button>
+    </div>
+    <div id="inst-meta" class="muted" style="margin-bottom:.5rem"></div>
+    <table class="data-table" id="sch-table">
+      <thead><tr><th>قسط</th><th>سررسید</th><th>اصل</th><th>سود</th><th>جمع قسط</th><th>پرداخت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="js/installments.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
+<script src="js/ir-dates.js"></script>
+<script src="js/jdate.js"></script>
+
+  <script>
+    // Minimal patch v2: remove ONLY 'ثبت چک/اقساط' button/link; keep 'فروش اقساطی'
+    document.addEventListener('DOMContentLoaded', function(){
+      const isChecksButton = (el) => {
+        if (!el || !el.innerText) return false;
+        const t = el.innerText.replace(/\s+/g,' ').trim();
+        // must include both 'ثبت' and 'چک' (optionally 'اقساط'); this will NOT match 'فروش اقساطی'
+        return /ثبت/.test(t) && /چک/.test(t);
+      };
+      document.querySelectorAll('button, a').forEach(function(el){
+        if (isChecksButton(el)) {
+          if (el.tagName === 'A' && el.parentElement && el.parentElement.tagName === 'LI') {
+            el.parentElement.remove();
+          } else {
+            el.remove();
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const sel = document.getElementById('inst-customer');
+  const badge = document.getElementById('inst-code-badge');
+  if (!sel || !badge) return;
+  sel.addEventListener('change', function(){
+    const opt = sel.options[sel.selectedIndex];
+    const code = opt && opt.dataset && opt.dataset.code ? opt.dataset.code : '';
+    badge.textContent = code ? ('کُد: ' + code) : '';
+  });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  function customers(){ try{return JSON.parse(localStorage.getItem('customers')||'[]')}catch(e){return [];} }
+  const sel = document.getElementById('inst-customer');
+  const codeInput = document.getElementById('inst-code-lookup');
+  const applyBtn = document.getElementById('inst-code-apply');
+  const badge = document.getElementById('inst-code-badge');
+  function setBadge(){
+    const opt = sel.options[sel.selectedIndex];
+    const code = opt && opt.dataset && opt.dataset.code ? opt.dataset.code : '';
+    badge.textContent = code ? ('کُد: ' + code) : '';
+  }
+  if (sel){ sel.addEventListener('change', setBadge); }
+  function applyCode(){
+    const v = (codeInput.value||'').trim();
+    if (!v){ alert('کُد مشتری را وارد کنید'); return; }
+    const cs = customers();
+    const c = cs.find(x=> String(x.code||'')===v);
+    if (!c){ alert('مشتری با این کُد یافت نشد'); return; }
+    // select it
+    for (let i=0; i<sel.options.length; i++){
+      if (String(sel.options[i].value)===String(c.id)){ sel.selectedIndex = i; break; }
+    }
+    setBadge();
+  }
+  if (applyBtn){ applyBtn.addEventListener('click', applyCode); }
+  if (codeInput){ codeInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); applyCode(); } }); }
+});
+</script>

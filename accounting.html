@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حسابداری</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f6aa5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+  <header class="top-nav">
+    <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+    <h2>حسابداری</h2>
+  </header>
+
+  <main class="workspace" style="grid-template-columns:1fr">
+    <!-- Accounts summary -->
+    <section class="panel">
+      <h3>حساب‌ها / صندوق‌ها</h3>
+      <div class="form-grid">
+        <label>افزودن/ویرایش حساب
+          <div style="display:flex; gap:.5rem; align-items:center; margin-top:.3rem; flex-wrap:wrap">
+            <input id="accName" placeholder="نام حساب (مثلاً صندوق نقدی)" style="flex:2">
+            <input id="accInit" type="number" placeholder="موجودی اولیه (اختیاری)" style="flex:1">
+            <button id="btnAccSave" class="btn-primary" type="button"><i class="fa-solid fa-plus"></i> ذخیره حساب</button>
+            <button id="btnAccNew" class="btn-primary" type="button"><i class="fa-solid fa-file-circle-plus"></i> جدید</button>
+          </div>
+        </label>
+      </div>
+      <table class="data-table" id="acc-table">
+        <thead>
+          <tr>
+            <th>نام حساب</th>
+            <th>موجودی</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Totals panel -->
+    <section class="panel">
+      <h3>خلاصه مالی ماه جاری</h3>
+      <div class="form-grid">
+        <label>جمع دریافت (ماه)<input id="sumInMonth" disabled></label>
+        <label>جمع پرداخت (ماه)<input id="sumOutMonth" disabled></label>
+        <label>مانده (ماه)<input id="sumBalanceMonth" disabled></label>
+      </div>
+    </section>
+
+    <!-- Entry form -->
+    <section class="panel">
+      <h3>ثبت تراکنش</h3>
+      <form id="tx-form">
+        <div class="form-grid">
+          <label>تاریخ (هجری شمسی)
+            <div style="display:flex; gap:.5rem; align-items:center; margin-top:.3rem">
+              <input id="txDate" type="text" placeholder="مثلاً 1404/07/25" style="flex:1">
+              <button id="btnToday" type="button" class="btn-primary">امروز</button>
+            </div>
+          </label>
+          <label>نوع تراکنش
+            <select id="txType">
+              <option value="in">دریافت</option>
+              <option value="out">پرداخت</option>
+            </select>
+          </label>
+          <label>حساب
+            <select id="txAccount"></select>
+          </label>
+          <label>دسته‌بندی
+            <input id="txCat" placeholder="مثلاً: درمان/هزینه جاری/حقوق">
+          </label>
+          <label>مبلغ (تومان)
+            <input id="txAmount" type="number" min="0" step="1" value="0" required>
+          </label>
+          <label>توضیحات
+            <textarea id="txNote" placeholder="..."></textarea>
+          </label>
+        </div>
+        <button class="btn-primary" type="submit"><i class="fa-solid fa-plus"></i> ثبت</button>
+      </form>
+    </section>
+
+    <!-- Sync toggle -->
+    <section class="panel">
+      <h3>همگام‌سازی با گزارش خدمات</h3>
+      <div class="form-grid">
+        <label style="display:flex; align-items:center; gap:.5rem">
+          <input id="syncServices" type="checkbox">
+          <span>ثبت خودکار دریافت‌های خدمات در حسابداری</span>
+        </label>
+        <button id="btnSyncNow" class="btn-primary" type="button"><i class="fa-solid fa-rotate"></i> همگام‌سازی الان</button>
+      </div>
+      <small style="color:#5c6b80">برای جلوگیری از رکوردهای تکراری، هر ورودی خدمات که همگام شود با کلید داخلی ذخیره می‌شود.</small>
+    </section>
+
+    <!-- Filters -->
+    <section class="panel">
+      <h3>گزارش و فیلتر</h3>
+      <div class="form-grid">
+        <label>از تاریخ<input id="fFrom" type="text" placeholder="1404/01/01"></label>
+        <label>تا تاریخ<input id="fTo" type="text" placeholder="1404/12/29"></label>
+        <label>نوع
+          <select id="fType">
+            <option value="">همه</option>
+            <option value="in">دریافت</option>
+            <option value="out">پرداخت</option>
+          </select>
+        </label>
+        <label>حساب
+          <select id="fAcc"><option value="">همه</option></select>
+        </label>
+        <label>جستجو در دسته/توضیح<input id="fQ" type="text" placeholder="تایپ کنید..."></label>
+      </div>
+      <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0">
+        <label style="display:flex; align-items:center; gap:.35rem"><input type="radio" name="range" value="day" checked> روز</label>
+        <label style="display:flex; align-items:center; gap:.35rem"><input type="radio" name="range" value="week"> هفته</label>
+        <label style="display:flex; align-items:center; gap:.35rem"><input type="radio" name="range" value="month"> ماه</label>
+        <button id="btnFilter" class="btn-primary"><i class="fa-solid fa-filter"></i> اعمال فیلتر</button>
+        <button id="btnExportCsv" class="btn-primary" type="button"><i class="fa-solid fa-file-csv"></i> خروجی CSV</button>
+        <button id="btnPrint" class="btn-primary" type="button"><i class="fa-solid fa-print"></i> چاپ/PDF</button>
+      </div>
+
+      <canvas id="chart" width="900" height="220" style="max-width:100%; border:1px solid #e5edf5; border-radius:10px"></canvas>
+    </section>
+
+    <!-- Table -->
+    <section class="panel">
+      <h3>لیست تراکنش‌ها</h3>
+      <table class="data-table" id="tx-table">
+        <thead>
+          <tr>
+            <th>تاریخ</th>
+            <th>نوع</th>
+            <th>حساب</th>
+            <th>دسته</th>
+            <th>مبلغ</th>
+            <th>توضیحات</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- GLOBAL THEME PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      window.addEventListener('storage', function(ev){ if (ev && ev.key==='tools_theme') applyTheme(); });
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+  <script>
+    // --- Jalali helpers ---
+    function div(a,b){return Math.floor(a/b);}
+    function gregorian_to_jalali(gy, gm, gd){
+      var g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+      var jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+      var gy2=(gm>2)?(gy+1):gy;
+      var days=(365*gy) + div(gy2+3,4) - div(gy2+99,100) + div(gy2+399,400) - 80 + gd + g_d_m[gm-1];
+      jy+=33*div(days,12053); days%=12053;
+      jy+=4*div(days,1461); days%=1461;
+      if(days>365){jy+=div(days-1,365); days=(days-1)%365;}
+      var jm=(days<186)?1+div(days,31):7+div(days-186,30);
+      var jd=1+((days<186)?(days%31):((days-186)%30));
+      return [jy,jm,jd];
+    }
+    function jalali_to_gregorian(jy, jm, jd){
+      var gy=(jy<=979)?621:1600; jy-=(jy<=979)?0:979;
+      var days=(365*jy) + div(jy,33)*8 + div((jy%33)+3,4) + 78 + jd + ((jm<7)?((jm-1)*31):(((jm-7)*30)+186));
+      gy+=400*div(days,146097); days%=146097;
+      if(days>36524){ gy+=100*div(--days,36524); days%=36524; if(days>=365)days++; }
+      gy+=4*div(days,1461); days%=1461;
+      if(days>365){ gy+=div(--days,365); days%=365; }
+      var gd=days+1;
+      var sal_a=[0,31,((gy%4==0&&gy%100!=0)||(gy%400==0))?29:28,31,30,31,30,31,31,30,31,30,31];
+      var gm; for(gm=1; gm<=12 && gd>sal_a[gm]; gm++){ gd-=sal_a[gm]; }
+      return [gy,gm,gd];
+    }
+    function pad(n){return (n<10?'0':'')+n;}
+    function toISO(gy,gm,gd){return gy+'-'+pad(gm)+'-'+pad(gd);}
+    function parseJalaliText(v){
+      if(!v) return null;
+      const m=v.replace(/\s+/g,'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+      if(!m) return null;
+      const jy=parseInt(m[1],10), jm=parseInt(m[2],10), jd=parseInt(m[3],10);
+      const [gy,gm,gd]=jalali_to_gregorian(jy,jm,jd);
+      return toISO(gy,gm,gd);
+    }
+    function jalaliToday(){
+      const now=new Date();
+      const [jy,jm,jd]=gregorian_to_jalali(now.getFullYear(), now.getMonth()+1, now.getDate());
+      return jy+'/'+pad(jm)+'/'+pad(jd);
+    }
+
+    // Storage keys
+    const KEY_TX='accountingEntries';
+    const KEY_ACC='accounts';
+    const KEY_SYNC='acc_sync_services';
+
+    // Utils
+    const nf = new Intl.NumberFormat('en-US');
+    const fa = (n)=> new Intl.NumberFormat('fa-IR').format(n||0);
+
+    // Accounts
+    function loadAcc(){ return JSON.parse(localStorage.getItem(KEY_ACC)||'[]'); }
+    function saveAcc(list){ localStorage.setItem(KEY_ACC, JSON.stringify(list)); }
+    function loadTx(){ return JSON.parse(localStorage.getItem(KEY_TX)||'[]'); }
+    function saveTx(list){ localStorage.setItem(KEY_TX, JSON.stringify(list)); }
+
+    function refreshAccUI(){
+      // fill accounts table + balances
+      const tbody=document.querySelector('#acc-table tbody');
+      tbody.innerHTML='';
+      const accs=loadAcc();
+      const tx=loadTx();
+      const balOf=(id)=>{
+        const a=tx.filter(t=>t.accountId===id).reduce((s,t)=> s + (t.type==='in'? t.amount : -t.amount), 0);
+        const base=(accs.find(x=>x.id===id)?.init||0);
+        return base + a;
+      };
+      accs.forEach(a=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML = \`
+          <td>\${a.name}</td>
+          <td>\${fa(balOf(a.id))}</td>
+          <td>
+            <button class="acc-edit" data-id="\${a.id}"><i class="fa-solid fa-pen"></i></button>
+            <button class="acc-del" data-id="\${a.id}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        \`;
+        tbody.appendChild(tr);
+      });
+      // fill selects
+      const selTx=document.getElementById('txAccount');
+      const selF=document.getElementById('fAcc');
+      const opts = accs.map(a=>`<option value="\${a.id}">\${a.name}</option>`).join('');
+      selTx.innerHTML = opts;
+      selF.innerHTML = '<option value="">همه</option>' + opts;
+    }
+
+    // Accounts events
+    let editAccId=null;
+    document.getElementById('btnAccNew').addEventListener('click', ()=>{
+      editAccId=null; document.getElementById('accName').value=''; document.getElementById('accInit').value='';
+    });
+    document.getElementById('btnAccSave').addEventListener('click', ()=>{
+      const name=document.getElementById('accName').value.trim();
+      const init=Number(document.getElementById('accInit').value||0);
+      if(!name){ alert('نام حساب الزامی است'); return; }
+      const list=loadAcc();
+      if(editAccId){
+        const x=list.find(a=>a.id===editAccId); if(!x) return;
+        x.name=name; x.init=init;
+      }else{
+        list.push({id: Date.now(), name, init});
+      }
+      saveAcc(list); refreshAccUI(); editAccId=null; document.getElementById('accName').value=''; document.getElementById('accInit').value='';
+    });
+    document.getElementById('acc-table').addEventListener('click',(e)=>{
+      if(e.target.closest('.acc-del')){
+        const id=Number(e.target.closest('.acc-del').dataset.id);
+        const list=loadAcc().filter(a=>a.id!==id);
+        saveAcc(list); refreshAccUI();
+      }
+      if(e.target.closest('.acc-edit')){
+        const id=Number(e.target.closest('.acc-edit').dataset.id);
+        const a=loadAcc().find(x=>x.id===id); if(!a) return;
+        editAccId=id; document.getElementById('accName').value=a.name; document.getElementById('accInit').value=a.init||0;
+      }
+    });
+
+    // Monthly summary
+    function updateMonthlySummary(){
+      const list=loadTx();
+      const now = new Date().toISOString().slice(0,7);
+      const month = list.filter(x => (x.dateISO||'').startsWith(now));
+      const sumIn = month.filter(x=>x.type==='in').reduce((a,b)=>a+(b.amount||0),0);
+      const sumOut = month.filter(x=>x.type==='out').reduce((a,b)=>a+(b.amount||0),0);
+      const bal = sumIn - sumOut;
+      document.getElementById('sumInMonth').value = nf.format(sumIn);
+      document.getElementById('sumOutMonth').value = nf.format(sumOut);
+      document.getElementById('sumBalanceMonth').value = nf.format(bal);
+    }
+
+    // Transaction form
+    document.getElementById('btnToday').addEventListener('click', ()=>{
+      document.getElementById('txDate').value = jalaliToday();
+    });
+    document.getElementById('tx-form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const dFa = document.getElementById('txDate').value.trim() || jalaliToday();
+      const dISO = parseJalaliText(dFa);
+      const type = document.getElementById('txType').value;
+      const accountId = Number(document.getElementById('txAccount').value);
+      const cat = document.getElementById('txCat').value.trim();
+      const amount = Number(document.getElementById('txAmount').value||0);
+      const note = document.getElementById('txNote').value.trim();
+      if (!dISO || !amount || !accountId){ alert('تاریخ، مبلغ یا حساب نامعتبر است'); return; }
+      const list=loadTx();
+      list.push({ id: Date.now(), dateISO:dISO, dateFa:dFa, type, accountId, cat, amount, note });
+      saveTx(list);
+      e.target.reset();
+      render();
+      refreshAccUI();
+    });
+
+    // Report + filters
+    function render(){
+      const tbody=document.querySelector('#tx-table tbody');
+      tbody.innerHTML='';
+      const fFrom=parseJalaliText(document.getElementById('fFrom').value);
+      const fTo=parseJalaliText(document.getElementById('fTo').value);
+      const fType=document.getElementById('fType').value;
+      const fAcc=document.getElementById('fAcc').value;
+      const fQ=(document.getElementById('fQ').value||'').trim();
+
+      const rows = loadTx().filter(x=>{
+        const okFrom = !fFrom || (x.dateISO >= fFrom);
+        const okTo = !fTo || (x.dateISO <= fTo);
+        const okType = !fType || x.type===fType;
+        const okAcc = !fAcc || String(x.accountId)===String(fAcc);
+        const okQ = !fQ || ( (x.cat||'').includes(fQ) || (x.note||'').includes(fQ) );
+        return okFrom && okTo && okType && okAcc && okQ;
+      }).sort((a,b)=> a.dateISO.localeCompare(b.dateISO));
+
+      if (!rows.length){
+        const tr=document.createElement('tr');
+        tr.innerHTML='<td colspan="7" style="text-align:center;color:#5c6b80">رکوردی یافت نشد.</td>';
+        tbody.appendChild(tr);
+      }else{
+        rows.forEach(r=>{
+          const tr=document.createElement('tr');
+          const typeFa = r.type==='in' ? 'دریافت' : 'پرداخت';
+          const acc = (loadAcc().find(a=>a.id===r.accountId)?.name)||'-';
+          tr.innerHTML=\`
+            <td>\${r.dateFa}</td>
+            <td>\${typeFa}</td>
+            <td>\${acc}</td>
+            <td>\${r.cat||'-'}</td>
+            <td>\${nf.format(r.amount||0)}</td>
+            <td>\${r.note||'-'}</td>
+            <td>
+              <button class="edit" data-id="\${r.id}"><i class="fa-solid fa-pen"></i></button>
+              <button class="delete" data-id="\${r.id}"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          \`;
+          tbody.appendChild(tr);
+        });
+      }
+      updateMonthlySummary();
+      drawChart(rows);
+    }
+
+    document.getElementById('tx-table').addEventListener('click',(e)=>{
+      if (e.target.closest('.delete')){
+        const id=Number(e.target.closest('.delete').dataset.id);
+        const list=loadTx().filter(x=>x.id!==id);
+        saveTx(list); render(); refreshAccUI();
+      }
+      if (e.target.closest('.edit')){
+        const id=Number(e.target.closest('.edit').dataset.id);
+        const r=loadTx().find(x=>x.id===id);
+        if (!r) return;
+        // load into form
+        document.getElementById('txDate').value=r.dateFa||'';
+        document.getElementById('txType').value=r.type||'in';
+        document.getElementById('txAccount').value=r.accountId||'';
+        document.getElementById('txCat').value=r.cat||'';
+        document.getElementById('txAmount').value=r.amount||0;
+        document.getElementById('txNote').value=r.note||'';
+        // delete old and wait for submit to re-save
+        const list=loadTx().filter(x=>x.id!==id);
+        saveTx(list);
+        window.scrollTo({top:0, behavior:'smooth'});
+      }
+    });
+
+    // Export CSV
+    document.getElementById('btnExportCsv').addEventListener('click', ()=>{
+      const list=loadTx();
+      if (!list.length){ alert('داده‌ای نیست'); return; }
+      const head=['dateISO','type','accountId','cat','amount','note'];
+      const csv=[head.join(',')].concat(list.map(r=>head.map(h=>`"\${(r[h]??'').toString().replace(/"/g,'""')}"`).join(','))).join('\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='accounting.csv'; a.click(); URL.revokeObjectURL(a.href);
+    });
+
+    // Print / PDF
+    document.getElementById('btnPrint').addEventListener('click', ()=>{
+      window.print();
+    });
+
+    // Chart (simple canvas: income vs expense per day/week/month)
+    function drawChart(rows){
+      const c=document.getElementById('chart'); if(!c) return;
+      const ctx=c.getContext('2d');
+      ctx.clearRect(0,0,c.width,c.height);
+      const mode=(document.querySelector('input[name="range"]:checked')||{}).value||'day';
+
+      // group by key
+      const keyOf=(iso)=>{
+        if (mode==='day') return iso;
+        if (mode==='week'){
+          // ISO week approx: YYYY-WW using Monday as start
+          const d=new Date(iso+'T00:00:00'); const day=(d.getUTCDay()+6)%7; // 0..6 with Monday=0
+          d.setUTCDate(d.getUTCDate()-day);
+          return d.toISOString().slice(0,10);
+        }
+        // month
+        return iso.slice(0,7)+'-01';
+      };
+
+      const map={};
+      rows.forEach(r=>{
+        const k=keyOf(r.dateISO);
+        if(!map[k]) map[k]={in:0,out:0};
+        map[k][r.type]+= (r.amount||0);
+      });
+      const keys=Object.keys(map).sort();
+      const valsIn=keys.map(k=>map[k].in);
+      const valsOut=keys.map(k=>map[k].out);
+
+      if(!keys.length) return;
+
+      const pad=30, h=c.height-2*pad, w=c.width-2*pad;
+      const maxV=Math.max(...valsIn, ...valsOut, 1);
+      const barW = Math.max(10, Math.min(40, Math.floor(w/(keys.length*3))));
+
+      // axes
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, pad+h); ctx.lineTo(pad+w, pad+h); ctx.stroke();
+
+      keys.forEach((k,i)=>{
+        const x0 = pad + i*barW*3;
+        const inH = Math.round((valsIn[i]/maxV)*h);
+        const outH = Math.round((valsOut[i]/maxV)*h);
+        // income bars
+        ctx.fillRect(x0+2, pad+h-inH, barW, inH);
+        // expense bars
+        ctx.fillRect(x0+barW+6, pad+h-outH, barW, outH);
+      });
+    }
+
+    // Sync from services (serviceLogs → accounting 'in' with account=first)
+    function syncFromServices(){
+      const enabled = document.getElementById('syncServices').checked;
+      localStorage.setItem(KEY_SYNC, enabled?'1':'0');
+      if (!enabled) return;
+      const logs = JSON.parse(localStorage.getItem('serviceLogs')||'[]');
+      if (!Array.isArray(logs) || !logs.length) return;
+      const accs=loadAcc();
+      if (!accs.length){ alert('لطفاً ابتدا یک حساب تعریف کنید.'); return; }
+      const accId = accs[0].id; // default: first account
+      const tx=loadTx();
+      const existingKeys=new Set(tx.filter(x=>x.metaKey).map(x=>x.metaKey));
+      logs.forEach(l=>{
+        const key='svc:'+ (l.id || (l.date+'-'+l.customer+'-'+l.amount));
+        if (existingKeys.has(key)) return;
+        const iso = (l.date||'').slice(0,10);
+        tx.push({
+          id: Date.now()+Math.floor(Math.random()*1000),
+          dateISO: iso,
+          dateFa: iso, // نمایش ساده؛ می‌توان تبدیل کرد
+          type: 'in',
+          accountId: accId,
+          cat: 'درآمد خدمات',
+          amount: Number(l.amount||0),
+          note: (l.customer||'') + ' / ' + (l.service||''),
+          metaKey: key
+        });
+      });
+      saveTx(tx);
+      render(); refreshAccUI(); updateMonthlySummary();
+    }
+
+    document.getElementById('btnSyncNow').addEventListener('click', syncFromServices);
+    document.getElementById('syncServices').checked = (localStorage.getItem(KEY_SYNC)==='1');
+
+    // Init
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // ensure at least one account exists
+      if (loadAcc().length===0){
+        saveAcc([{id: Date.now(), name:'صندوق نقدی', init:0}]);
+      }
+      refreshAccUI();
+      document.getElementById('txDate').value = jalaliToday();
+      render();
+    });
+
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>

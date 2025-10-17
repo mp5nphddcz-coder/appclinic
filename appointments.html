@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نوبت‌دهی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f6aa5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <header class="top-nav">
+    <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+    <h2>نوبت‌دهی</h2>
+  </header>
+
+  <main class="workspace" style="grid-template-columns:1fr">
+    <section class="panel">
+      <h3>ثبت نوبت</h3>
+      <form id="apt-form">
+        <div class="form-grid">
+          <label>نام مشتری<input id="c_name" placeholder="نام و نام خانوادگی"></label>
+          <label>شماره موبایل<input id="c_mobile" inputmode="tel" placeholder="09…"></label>
+          <label>کُد ملی<input id="c_national" placeholder="اختیاری"></label>
+          <label>کُد مشتری (اختیاری)<input id="c_code" placeholder="اگر خالی باشد خودکار تعیین می‌شود"></label>
+          <label>خدمت
+            <input id="svc" placeholder="مثلاً: لیزر/بوتاکس/تزریق">
+          </label>
+          <label>تاریخ (هجری شمسی)
+            <div style="display:flex; gap:.5rem; align-items:center; margin-top:.3rem">
+              <input id="aptDate" type="text" placeholder="1404/07/25" style="flex:1">
+              <button id="btnToday" type="button" class="btn-primary">امروز</button>
+            </div>
+          </label>
+          <label>ساعت<input id="aptTime" placeholder="14:30"></label>
+          <label style="grid-column:1/-1">توضیحات<textarea id="note" placeholder="..."></textarea></label>
+        </div>
+        <button class="btn-primary" type="submit"><i class="fa-solid fa-plus"></i> ثبت نوبت</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>نوبت‌های ثبت‌شده</h3>
+      <table class="data-table" id="apt-table">
+        <thead>
+          <tr>
+            <th>تاریخ</th><th>ساعت</th><th>مشتری</th><th>کُد</th><th>خدمت</th><th>وضعیت</th><th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- GLOBAL THEME PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      window.addEventListener('storage', function(ev){ if (ev && ev.key==='tools_theme') applyTheme(); });
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+  <script>
+    // Jalali helpers
+    function div(a,b){return Math.floor(a/b);}
+    function gregorian_to_jalali(gy, gm, gd){
+      var g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+      var jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+      var gy2=(gm>2)?(gy+1):gy;
+      var days=(365*gy) + div(gy2+3,4) - div(gy2+99,100) + div(gy2+399,400) - 80 + gd + g_d_m[gm-1];
+      jy+=33*div(days,12053); days%=12053;
+      jy+=4*div(days,1461); days%=1461;
+      if(days>365){jy+=div(days-1,365); days=(days-1)%365;}
+      var jm=(days<186)?1+div(days,31):7+div(days-186,30);
+      var jd=1+((days<186)?(days%31):((days-186)%30));
+      return [jy,jm,jd];
+    }
+    function jalali_to_gregorian(jy, jm, jd){
+      var gy=(jy<=979)?621:1600; jy-=(jy<=979)?0:979;
+      var days=(365*jy) + div(jy,33)*8 + div((jy%33)+3,4) + 78 + jd + ((jm<7)?((jm-1)*31):(((jm-7)*30)+186));
+      gy+=400*div(days,146097); days%=146097;
+      if(days>36524){ gy+=100*div(--days,36524); days%=36524; if(days>=365)days++; }
+      gy+=4*div(days,1461); days%=1461;
+      if(days>365){ gy+=div(--days,365); days%=365; }
+      var gd=days+1;
+      var sal_a=[0,31,((gy%4==0&&gy%100!=0)||(gy%400==0))?29:28,31,30,31,30,31,31,30,31,30,31];
+      var gm; for(gm=1; gm<=12 && gd>sal_a[gm]; gm++){ gd-=sal_a[gm]; }
+      return [gy,gm,gd];
+    }
+    function pad(n){return (n<10?'0':'')+n;}
+    function toISO(gy,gm,gd){return gy+'-'+pad(gm)+'-'+pad(gd);}
+    function parseJalaliText(v){
+      if(!v) return null;
+      const m=v.replace(/\s+/g,'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+      if(!m) return null;
+      const jy=parseInt(m[1],10), jm=parseInt(m[2],10), jd=parseInt(m[3],10);
+      const [gy,gm,gd]=jalali_to_gregorian(jy,jm,jd);
+      return toISO(gy,gm,gd);
+    }
+    function jalaliToday(){
+      const now=new Date();
+      const [jy,jm,jd]=gregorian_to_jalali(now.getFullYear(), now.getMonth()+1, now.getDate());
+      return jy+'/'+pad(jm)+'/'+pad(jd);
+    }
+
+    const KEY='appointments';
+    function load(){ try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];} }
+    function save(v){ localStorage.setItem(KEY, JSON.stringify(v)); }
+
+    function render(){
+      const tbody=document.querySelector('#apt-table tbody');
+      tbody.innerHTML='';
+      const rows = load().sort((a,b)=> (a.dateISO||'').localeCompare(b.dateISO||''));
+      if(!rows.length){
+        const tr=document.createElement('tr'); tr.innerHTML='<td colspan="7" style="text-align:center;color:#5c6b80">نوبتی ثبت نشده.</td>'; tbody.appendChild(tr); return;
+      }
+      rows.forEach(r=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML = \`
+          <td>\${r.dateFa||''}</td><td>\${r.time||''}</td><td>\${r.customerName||''}</td><td>\${r.code||''}</td><td>\${r.service||''}</td><td>\${r.status||'booked'}</td>
+          <td>
+            <button class="done" data-id="\${r.id}"><i class="fa-solid fa-check"></i></button>
+            <button class="del" data-id="\${r.id}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        \`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('btnToday').addEventListener('click',()=>{
+      document.getElementById('aptDate').value = jalaliToday();
+    });
+
+    document.getElementById('apt-form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('c_name').value.trim();
+      const mobile = document.getElementById('c_mobile').value.trim();
+      const nationalId = document.getElementById('c_national').value.trim();
+      const codeOverride = (document.getElementById('c_code')?.value||'').trim();
+      const svc = document.getElementById('svc').value.trim();
+      const dateFa = document.getElementById('aptDate').value.trim() || jalaliToday();
+      const time = document.getElementById('aptTime').value.trim();
+      const note = document.getElementById('note').value.trim();
+      const iso = parseJalaliText(dateFa);
+      if (!iso){ alert('تاریخ نامعتبر است'); return; }
+      // create or get customer
+      let cust = null;
+      try{
+        cust = CORE.getOrCreateCustomer({name, mobile, nationalId, code: codeOverride});
+      }catch(e){
+        if (String(e)==='Error: DUPLICATE_CODE') { alert('این کُد قبلاً استفاده شده است. کُد دیگری وارد کنید یا خالی بگذارید.'); return; }
+        else { throw e; }
+      }
+      const list = load();
+      list.push({ id: Date.now(), customerId: cust.id, code: cust.code, customerName: cust.name, service: svc, dateISO: iso, dateFa, time, note, status:'booked' });
+      save(list);
+      e.target.reset();
+      render();
+    });
+
+    document.getElementById('apt-table').addEventListener('click',(e)=>{
+      if (e.target.closest('.del')){
+        const id = Number(e.target.closest('.del').dataset.id);
+        const list = load().filter(x=>x.id!==id);
+        save(list); render();
+      }
+      if (e.target.closest('.done')){
+        const id = Number(e.target.closest('.done').dataset.id);
+        const list = load();
+        const r = list.find(x=>x.id===id);
+        if (r){ r.status='done'; save(list); render();
+          // Optional: push to accounting as service income (simple demo, amount unknown -> 0)
+          // You can integrate amount later
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      document.getElementById('aptDate').value = jalaliToday();
+      render();
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>

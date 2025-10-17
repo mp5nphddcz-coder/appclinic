@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>نرم افزار کلینیک</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#cf1526">
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+  <div class="app-window">
+    <header class="window-bar">
+      <div class="title">نرم افزار کلینیک</div>
+      <div class="controls">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </header>
+
+    <nav class="top-nav">
+      <a class="brand" href="#"><i class="fa-solid fa-sparkles"></i> کلینیک</a>
+      <ul class="menu">
+        <li><a href="#"><i class="fa-solid fa-wrench"></i> ابزار</a></li>
+        <li><a href="#"><i class="fa-solid fa-comments"></i> پیامک</a></li>
+        <li><a href="services.html"><i class="fa-solid fa-database"></i> اطلاعات پایه</a></li>
+        <li><a href="#"><i class="fa-solid fa-calculator"></i> حسابداری</a></li>
+        <li><a href="management.html"><i class="fa-solid fa-gear"></i> مدیریت</a></li>
+      </ul>
+      <div class="user">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+    </nav>
+
+    <section class="toolbar">
+      <a class="tool" href="customers.html"><i class="fa-solid fa-user-group"></i><span>مشتریان</span></a>
+      <a class="tool" href="appointments.html"><i class="fa-solid fa-calendar-check"></i><span>نوبت‌دهی</span></a>
+      <a class="tool" href="sales.html"><i class="fa-solid fa-cash-register"></i><span>فروش</span></a>
+      <a class="tool" href="management.html"><i class="fa-solid fa-gear"></i><span>مدیریت</span></a>
+      <a class="tool" href="installments.html"><i class="fa-solid fa-scale-balanced"></i><span>فروش اقساطی</span></a>
+      <a class="tool" href="services-report.html"><i class="fa-solid fa-file-pen"></i><span>گزارش خدمات</span></a>
+      <a class="tool" href="reports.html"><i class="fa-solid fa-file-invoice-dollar"></i><span>گزارش مالی</span></a>
+      <button class="tool" data-demo="true"><i class="fa-solid fa-sack-dollar"></i><span>گزارش خدمات</span></button>
+      <button class="tool" data-demo="true"><i class="fa-solid fa-money-check-dollar"></i><span>ثبت چک/اقساط</span></button>
+      <button class="tool" data-demo="true"><i class="fa-solid fa-book-medical"></i><span>پرونده</span></button>
+      <a class="tool" href="reports.html"><i class="fa-solid fa-chart-pie"></i><span>گزارشات</span></a>
+      <button class="tool more" data-demo="true"><i class="fa-solid fa-ellipsis"></i><span>امور کلینیک</span></button>
+    </section>
+
+    <main class="workspace">\n  
+<section id="brand-hero" class="panel" style="text-align:center;padding:1.2rem">
+  <img src="assets/brand-logo.jpg" alt="Brand" style="height:80px;opacity:.95">
+  <h1 style="margin:.4rem 0 .2rem 0; font-size:1.6rem; color:var(--brand-red)">DR. MOHAMMAD JAVAD YARI</h1>
+  <div style="color:var(--muted); letter-spacing:1px;">COSMETICS & AESTHETICS</div>
+</section>
+
+      <aside class="stats">
+        <div class="clock">
+          <span id="clock-time">--:--:--</span>
+          <span id="clock-date">---</span>
+        </div>
+        <h3>خلاصه امروز</h3>
+        <ul class="bullets">
+          <li>دریافت‌های ثبت شده <span id="home-kpi-recv">0</span> <span class="muted">۳۹,۲۱۲,۰۰۰</span></li>
+          <li>پیش‌پرداخت <span id="home-kpi-prepaid">0</span> <span class="muted">۳,۰۰۰,۰۰۰</span></li>
+          <li>هزینه‌ها <span id="home-kpi-cost">0</span> <span class="muted">۵۰۰,۰۰۰</span></li>
+          <li>مانده <span id="home-kpi-balance">0</span> <span class="muted">۴,۰۰۰,۰۰۰</span></li>
+        </ul>
+      </aside>
+      <section class="canvas">
+        <div class="empty-state">
+          <i class="fa-regular fa-folder-open"></i>
+          <p>اینجا فضای کاری شماست. از منوهای بالا یکی را انتخاب کنید.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="left">
+        <i class="fa-solid fa-globe"></i> <a href="https://Dr.mohamadjavad.yarii" target="_blank" rel="noopener">Dr.mohamadjavad.yarii</a>
+        <span class="sep">|</span>
+        <i class="fa-solid fa-phone"></i> ۰۹۳۷۲۴۵۸۱۹۳
+      </div>
+      <div class="right">
+        <span class="role">مدیر کلینیک</span>
+        <span class="sep">|</span>
+        <span id="status-date"></span>
+        <span class="sep">|</span>
+        <i class="fa-regular fa-bell"></i>
+        <i class="fa-solid fa-shield"></i>
+        <i class="fa-solid fa-wifi"></i>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+  </script>
+<script src="js/ir-dates.js"></script>
+<script src="js/jdate.js"></script>
+
+  <script>
+    // Minimal patch: remove only UI items labeled 'پرونده' (no other changes)
+    document.addEventListener('DOMContentLoaded', function(){
+      // remove from toolbar buttons
+      document.querySelectorAll('.tool').forEach(function(btn){
+        const text = btn.innerText.replace(/\s+/g,' ').trim();
+        if (text.indexOf('پرونده') !== -1) btn.remove();
+      });
+      // remove from top menu
+      document.querySelectorAll('.top-nav .menu a').forEach(function(a){
+        const text = a.innerText.replace(/\s+/g,' ').trim();
+        if (text.indexOf('پرونده') !== -1) a.parentElement && a.parentElement.remove();
+      });
+    });
+  </script>
+
+  <script>
+    // Minimal patch v2: remove ONLY 'ثبت چک/اقساط' button/link; keep 'فروش اقساطی'
+    document.addEventListener('DOMContentLoaded', function(){
+      const isChecksButton = (el) => {
+        if (!el || !el.innerText) return false;
+        const t = el.innerText.replace(/\s+/g,' ').trim();
+        // must include both 'ثبت' and 'چک' (optionally 'اقساط'); this will NOT match 'فروش اقساطی'
+        return /ثبت/.test(t) && /چک/.test(t);
+      };
+      document.querySelectorAll('button, a').forEach(function(el){
+        if (isChecksButton(el)) {
+          if (el.tagName === 'A' && el.parentElement && el.parentElement.tagName === 'LI') {
+            el.parentElement.remove();
+          } else {
+            el.remove();
+          }
+        }
+      });
+    });
+  </script>
+
+  <script>
+    // Wire any 'گزارش خدمات' controls to the services report page
+    document.addEventListener('DOMContentLoaded', function(){
+      const go = function(el){
+        el.addEventListener('click', function(ev){
+          // if it's a link to somewhere else, override to our page
+          ev.preventDefault();
+          location.href = 'services-report.html';
+        }, {once:false});
+      };
+      document.querySelectorAll('button, a').forEach(function(el){
+        const t = (el.innerText || '').replace(/\s+/g,' ').trim();
+        if (t.includes('گزارش خدمات')) go(el);
+      });
+    });
+  </script>
+
+  <script>
+    // Keep only the first 'گزارش خدمات' button; remove any duplicates (no other changes)
+    document.addEventListener('DOMContentLoaded', function(){
+      const els = Array.from(document.querySelectorAll('button, a')).filter(el => {
+        const t = (el.innerText||'').replace(/\s+/g,' ').trim();
+        return t.includes('گزارش خدمات');
+      });
+      if (els.length > 1) {
+        els.slice(1).forEach(el => el.remove());
+      }
+    });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      // (1) Keep only the first 'مدیریت'
+      const mgts = Array.from(document.querySelectorAll('button, a')).filter(el => (el.innerText||'').trim().includes('مدیریت'));
+      if (mgts.length > 1) { mgts.slice(1).forEach(el => el.remove()); }
+
+      // (2) Rename 'اطلاعات پایه' -> 'تعرفه و خدمات'
+      Array.from(document.querySelectorAll('a, button, span, div')).forEach(el => {
+        const t = (el.innerText||'').replace(/\s+/g,' ').trim();
+        if (t === 'اطلاعات پایه') { el.innerText = 'تعرفه و خدمات'; }
+      });
+
+      // (3) Wire 'امور کلینیک' to the new page
+      Array.from(document.querySelectorAll('a, button')).forEach(el => {
+        const t = (el.innerText||'').replace(/\s+/g,' ').trim();
+        if (t.includes('امور کلینیک')) {
+          el.addEventListener('click', function(ev){ ev.preventDefault(); location.href = 'clinic-ops.html'; });
+        }
+      });
+    });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      Array.from(document.querySelectorAll('a, button')).forEach(el => {
+        const t=(el.innerText||'').replace(/\s+/g,' ').trim();
+        if (t === 'ابزار') {
+          el.addEventListener('click', function(e){ e.preventDefault(); location.href='tools.html'; });
+        }
+      });
+    });
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <script>
+    // Patch: Add 'خلاصه ماه' and show only financial amounts in EN digits
+    document.addEventListener('DOMContentLoaded', function(){
+      const bullets = document.querySelector('.stats .bullets');
+      if (bullets && !document.getElementById('monthly-bullets')){
+        const h = document.createElement('h3');
+        h.textContent = 'خلاصه ماه';
+        const ul = document.createElement('ul');
+        ul.className = 'bullets';
+        ul.id = 'monthly-bullets';
+        ul.innerHTML = `
+          <li>درآمد خدمات (ماه) <span class="muted" id="m-revenue">0</span></li>
+          <li>پیش‌پرداخت (ماه) <span class="muted" id="m-prepay">0</span></li>
+          <li>هزینه‌ها (ماه) <span class="muted" id="m-exp">0</span></li>
+          <li>مانده (ماه) <span class="muted" id="m-balance">0</span></li>
+        `;
+        bullets.parentElement.appendChild(h);
+        bullets.parentElement.appendChild(ul);
+      }
+
+      // Helper: Persian→English digits
+      const toEN = s => (s||'').replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
+
+      // Normalize 'خلاصه امروز' list: keep only amount in EN digits
+      document.querySelectorAll('.stats .bullets li').forEach(li => {
+        const span = li.querySelector('span');
+        if (span){
+          span.textContent = toEN(span.textContent).replace(/[^0-9,.-]/g,'');
+        }
+      });
+
+      // Compute monthly revenue from localStorage.serviceLogs (if present)
+      try{
+        const logs = JSON.parse(localStorage.getItem('serviceLogs')||'[]');
+        if (Array.isArray(logs) && logs.length){
+          const now = new Date();
+          const ym = now.toISOString().slice(0,7); // YYYY-MM
+          const inMonth = logs.filter(x => (x.date||'').startsWith(ym));
+          const sum = inMonth.reduce((a,b)=>a + (parseFloat(b.amount)||0), 0);
+          const nf = new Intl.NumberFormat('en-US');
+          const fmt = v => nf.format(Math.round(v));
+          const rev = fmt(sum);
+          document.getElementById('m-revenue').textContent = rev;
+          // For now, other monthly fields stay 0 unless you provide data sources for them
+          document.getElementById('m-prepay').textContent = '0';
+          document.getElementById('m-exp').textContent = '0';
+          document.getElementById('m-balance').textContent = rev; // assume balance = revenue (demo)
+        }
+      }catch(e){ /* ignore */ }
+    });
+  </script>
+
+  <script>
+    // Hide static sample numbers in "خلاصه امروز" (leave labels only)
+    document.addEventListener('DOMContentLoaded', function(){
+      const lists = document.querySelectorAll('.stats .bullets');
+      if (lists.length){
+        const todayList = lists[0]; // first bullets = daily
+        todayList.querySelectorAll('li span').forEach(s=>{ s.textContent=''; });
+      }
+    });
+  </script>
+
+  <script>
+    // Add & wire 'موجودی اقلام' button to open inventory.html
+    document.addEventListener('DOMContentLoaded', function(){
+      const toolbar = document.querySelector('.toolbar');
+      if (toolbar){
+        // Check if a button with this title exists
+        let btn = Array.from(toolbar.querySelectorAll('button')).find(b => (b.innerText||'').trim().includes('موجودی اقلام'));
+        if (!btn){
+          btn = document.createElement('button');
+          btn.className='tool';
+          btn.innerHTML = '<i class="fa-solid fa-boxes-stacked"></i><span>موجودی اقلام</span>';
+          // insert before the "more" button if exists
+          const more = toolbar.querySelector('.tool.more');
+          if (more) toolbar.insertBefore(btn, more); else toolbar.appendChild(btn);
+        }
+        btn.addEventListener('click', function(ev){ ev.preventDefault(); location.href='inventory.html'; });
+      }
+    });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      Array.from(document.querySelectorAll('a, button')).forEach(el => {
+        const t=(el.innerText||'').replace(/\s+/g,' ').trim();
+        if (t === 'حسابداری') {
+          el.addEventListener('click', function(e){ e.preventDefault(); location.href='accounting.html'; });
+        }
+      });
+    });
+  </script>
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+

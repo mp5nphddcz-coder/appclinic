@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>امور کلینیک</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f6aa5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+  <header class="top-nav">
+    <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+    <h2>امور کلینیک</h2>
+  </header>
+
+  <main class="workspace" style="grid-template-columns:1fr">
+    <section class="panel">
+      <h3>میانبرها</h3>
+      <div class="form-grid">
+        <button class="btn-primary" id="btnBackup"><i class="fa-solid fa-download"></i> پشتیبان‌گیری (دانلود JSON)</button>
+        <button class="btn-primary" id="btnRestore"><i class="fa-solid fa-upload"></i> بازیابی از فایل</button>
+        <button class="btn-primary" id="btnClearCache"><i class="fa-solid fa-rotate"></i> تازه‌سازی کش</button>
+      </div>
+      <input id="restoreFile" type="file" accept="application/json" style="display:none">
+      <p style="color:#5c6b80;margin-top:.5rem">این صفحه برای شروع کار «امور کلینیک» است. بعداً می‌توانیم تنظیمات کاربران، ساعات کاری و ... را اضافه کنیم.</p>
+    </section>
+
+    <section class="panel">
+      <h3>دربارهٔ نرم‌افزار</h3>
+      <p>نسخهٔ نمایشی مدیریت مطب زیبایی (PWA). داده‌ها روی مرورگر شما ذخیره می‌شوند.</p>
+    </section>
+  </main>
+
+  <script>
+    // Backup: dump selected localStorage keys to a downloadable JSON
+    function backup(){
+      const keys = Object.keys(localStorage);
+      const data = {};
+      keys.forEach(k => { data[k] = localStorage.getItem(k); });
+      const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'clinic-backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Restore: import JSON and write to localStorage (with confirmation)
+    function restore(file){
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const obj = JSON.parse(reader.result);
+          if (!confirm('اطمینان دارید؟ داده‌های فعلی با محتوای فایل جایگزین می‌شوند.')) return;
+          Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k]));
+          alert('بازیابی انجام شد. صفحه را رفرش کنید.');
+        }catch(e){ alert('فایل معتبر نیست.'); }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // Clear SW cache & reload
+    async function clearCache(){
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({type:'SKIP_WAITING'});
+      }
+      location.reload();
+    }
+
+    document.getElementById('btnBackup').addEventListener('click', backup);
+    document.getElementById('btnRestore').addEventListener('click', ()=>document.getElementById('restoreFile').click());
+    document.getElementById('restoreFile').addEventListener('change', (e)=>{
+      if (e.target.files && e.target.files[0]) restore(e.target.files[0]);
+    });
+    document.getElementById('btnClearCache').addEventListener('click', clearCache);
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>

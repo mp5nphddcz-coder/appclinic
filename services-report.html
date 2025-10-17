@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>گزارش خدمات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f6aa5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+  <header class="top-nav">
+    <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+    <h2>گزارش خدمات</h2>
+  </header>
+
+  <main class="workspace" style="grid-template-columns:1fr">
+    <section class="panel">
+      <h3>فیلترها</h3>
+      <div class="form-grid">
+        <label>از تاریخ<input id="fromDate" type="text" placeholder="مثلاً 1404/07/25"></label>
+        <label>تا تاریخ<input id="toDate" type="text" placeholder="مثلاً 1404/07/30"></label>
+        <label>نام مشتری<input id="qCustomer" type="text" placeholder="مثلاً: زهرا حسینی"></label>
+        <label>نوع خدمت<input id="qService" type="text" placeholder="مثلاً: بوتاکس"></label>
+      </div>
+      <button id="btnFilter" class="btn-primary"><i class="fa-solid fa-filter"></i> اعمال فیلتر</button>
+    </section>
+
+    <section class="panel">
+      <h3>نتیجه گزارش</h3>
+      <table class="data-table" id="tbl">
+        <thead>
+          <tr>
+            <th>تاریخ</th>
+            <th>مشتری</th>
+            <th>خدمت</th>
+            <th>پزشک/اپراتور</th>
+            <th>مبلغ</th>
+            <th>یادداشت</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // read data from localStorage (demo). key: serviceLogs
+    function loadLogs(){ return JSON.parse(localStorage.getItem('serviceLogs')||'[]'); }
+
+    // --- Jalali <-> Gregorian helpers ---
+    function div(a,b){return Math.floor(a/b);}
+    function gregorian_to_jalali(gy, gm, gd){
+      var g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+      var jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+      var gy2=(gm>2)?(gy+1):gy;
+      var days=(365*gy) + div(gy2+3,4) - div(gy2+99,100) + div(gy2+399,400) - 80 + gd + g_d_m[gm-1];
+      jy+=33*div(days,12053); days%=12053;
+      jy+=4*div(days,1461); days%=1461;
+      if(days>365){jy+=div(days-1,365); days=(days-1)%365;}
+      var jm=(days<186)?1+div(days,31):7+div(days-186,30);
+      var jd=1+((days<186)?(days%31):((days-186)%30));
+      return [jy,jm,jd];
+    }
+    function jalali_to_gregorian(jy, jm, jd){
+      var gy=(jy<=979)?621:1600; jy-=(jy<=979)?0:979;
+      var days=(365*jy) + div(jy,33)*8 + div((jy%33)+3,4) + 78 + jd + ((jm<7)?((jm-1)*31):(((jm-7)*30)+186));
+      gy+=400*div(days,146097); days%=146097;
+      if(days>36524){ gy+=100*div(--days,36524); days%=36524; if(days>=365)days++; }
+      gy+=4*div(days,1461); days%=1461;
+      if(days>365){ gy+=div(--days,365); days%=365; }
+      var gd=days+1;
+      var sal_a=[0,31,((gy%4==0&&gy%100!=0)||(gy%400==0))?29:28,31,30,31,30,31,31,30,31,30,31];
+      var gm; for(gm=1; gm<=12 && gd>sal_a[gm]; gm++){ gd-=sal_a[gm]; }
+      return [gy,gm,gd];
+    }
+    function pad(n){return (n<10?'0':'')+n;}
+    function toISO(gy,gm,gd){return gy+'-'+pad(gm)+'-'+pad(gd);}
+    function toFaDigits(s){const m={'0':'۰','1':'۱','2':'۲','3':'۳','4':'۴','5':'۵','6':'۶','7':'۷','8':'۸','9':'۹'};return String(s).replace(/[0-9]/g,d=>m[d]);}
+
+    // Add small 'امروز' buttons next to date inputs & set Jalali today
+    function jalaliToday(){
+      const now=new Date();
+      const [jy,jm,jd]=gregorian_to_jalali(now.getFullYear(), now.getMonth()+1, now.getDate());
+      return jy+'/'+pad(jm)+'/'+pad(jd);
+    }
+    function attachTodayButton(inputId){
+      const el=document.getElementById(inputId);
+      if(!el) return;
+      const btn=document.createElement('button');
+      btn.type='button'; btn.className='btn-primary'; btn.style.marginRight='.5rem'; btn.textContent='امروز';
+      el.parentElement.appendChild(btn);
+      btn.addEventListener('click',()=>{ el.value=jalaliToday(); });
+    }
+
+    function parseJalaliText(v){
+      if(!v) return null;
+      const m=v.replace(/\s+/g,'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+      if(!m) return null;
+      const jy=parseInt(m[1],10), jm=parseInt(m[2],10), jd=parseInt(m[3],10);
+      const [gy,gm,gd]=jalali_to_gregorian(jy,jm,jd);
+      return toISO(gy,gm,gd);
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      attachTodayButton('fromDate');
+      attachTodayButton('toDate');
+      // Pre-fill as today for convenience
+      if(!document.getElementById('toDate').value) document.getElementById('toDate').value = jalaliToday();
+    });
+
+    function toFaDigits(s){ const m={'0':'۰','1':'۱','2':'۲','3':'۳','4':'۴','5':'۵','6':'۶','7':'۷','8':'۸','9':'۹'}; return String(s).replace(/[0-9]/g,d=>m[d]); }
+    function render(){
+      const tbody = document.querySelector('#tbl tbody');
+      tbody.innerHTML = '';
+      const from = parseJalaliText(document.getElementById('fromDate').value);
+      const to = parseJalaliText(document.getElementById('toDate').value);
+      const qC = document.getElementById('qCustomer').value.trim();
+      const qS = document.getElementById('qService').value.trim();
+      const rows = loadLogs().filter(x => {
+        const okDate = (!from || x.date >= from) && (!to || x.date <= to);
+        const okC = !qC || (x.customer && x.customer.includes(qC));
+        const okS = !qS || (x.service && x.service.includes(qS));
+        return okDate && okC && okS;
+      });
+      if (rows.length === 0){
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="6" style="text-align:center;color:#5c6b80">رکوردی یافت نشد.</td>';
+        tbody.appendChild(tr);
+      } else {
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = \`
+            <td>\${toFaDigits(r.date)}</td>
+            <td>\${r.customer||'-'}</td>
+            <td>\${r.service||'-'}</td>
+            <td>\${r.operator||'-'}</td>
+            <td>\${toFaDigits(r.amount || '')}</td>
+            <td>\${r.note||'-'}</td>
+          \`;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+    document.getElementById('btnFilter').addEventListener('click', render);
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>

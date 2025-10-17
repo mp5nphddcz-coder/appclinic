@@ -1,0 +1,23 @@
+{
+  "name": "نرم‌افزار مدیریت مطب زیبایی",
+  "short_name": "کلینیک",
+  "dir": "rtl",
+  "lang": "fa",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#cf1526",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

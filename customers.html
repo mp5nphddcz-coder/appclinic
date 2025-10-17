@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدیریت مشتریان</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#cf1526">
+
+<style id="customers-inline-style">
+  /* Force single column layout on this page so the list shows below the form */
+  main.workspace{grid-template-columns:1fr !important;}
+</style>
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+  <header class="top-nav">\n  <img class="brand-logo" src="assets/brand-logo.jpg" alt="Clinic Logo">
+    <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+    <h2>مدیریت مشتریان</h2>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <h3>ثبت مشتری جدید</h3>
+      <div id="storage-banner" style="display:none;background:#fff3cd;border:1px solid #ffeeba;color:#856404;padding:.5rem 1rem;border-radius:8px;margin-bottom:.6rem">
+        ذخیره‌سازی پایدار در این محیط در دسترس نیست؛ به‌صورت موقت ذخیره می‌شود. برای رفع مشکل، Private Mode را خاموش کنید یا از هاست استفاده کنید.
+      </div>
+      <form id="customer-form">
+        <div class="form-grid">
+          <label>نام و نام خانوادگی<input type="text" id="name" required></label>
+          <label>کد ملی<input type="text" id="nid" placeholder="۱۰ رقمی"></label>
+          <label>شماره موبایل<input type="tel" id="phone" required></label>
+          <label>سال تولد<input type="number" id="birthYear" placeholder="مثلاً 1375" min="1200" max="1500"></label>
+          <label>کُد مشتری<input type="text" id="code" placeholder="خالی بگذارید تا خودکار تعیین شود"></label>
+          <label>توضیحات<textarea id="note"></textarea></label>
+        </div>
+        <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> ثبت</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="list-toolbar">
+        <div class="filters">
+          <input type="search" id="q" placeholder="جست‌وجوی نام یا موبایل…">
+          <select id="hasPhotos">
+            <option value="">همه</option>
+            <option value="yes">دارای عکس</option>
+            <option value="no">بدون عکس</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button id="export-json" class="btn-secondary"><i class="fa-solid fa-file-export"></i> خروجی JSON</button>
+          <button id="export-csv" class="btn-secondary"><i class="fa-solid fa-table"></i> خروجی CSV</button>
+          <label class="import-btn">
+            <input type="file" id="import-json" accept="application/json">
+            <i class="fa-solid fa-file-import"></i> ورود اطلاعات
+          </label>
+        </div>
+      </div>
+      <table class="data-table" id="customer-table">
+        <thead>
+          <tr>
+            <th>نام</th>
+            <th>کد ملی</th>
+            <th>شماره موبایل</th>
+            <th>سال تولد</th>
+            <th>توضیحات</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Services Modal -->
+  <div class="modal" id="services-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <header class="modal-header">
+        <h4 id="services-title">سوابق خدمات</h4>
+        <button class="modal-close" data-close>&times;</button>
+      </header>
+      <div class="modal-body">
+        <form id="service-form" class="service-form">
+          <input type="date" id="svc-date">
+          <input type="text" id="svc-type" placeholder="نوع خدمت" list="svc-catalog2">
+          <datalist id="svc-catalog2"></datalist>
+          <div id="svc2-hint" style="color:#5c6b80;font-size:.85rem;margin-top:.2rem"></div>
+<label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" id="use-festival2"> استفاده از قیمت جشنواره</label>
+          <input type="text" id="svc-area" placeholder="ناحیه (مثلاً پیشانی)">
+          <input type="number" id="svc-qty" placeholder="تعداد/واحد" min="0" step="1">
+          <input type="number" id="svc-price" placeholder="مبلغ (تومان)" min="0" step="1000">
+          <input type="text" id="svc-provider" placeholder="نام پزشک/اپراتور">
+          <input type="date" id="svc-follow" placeholder="تاریخ پیگیری">
+          <input type="text" id="svc-outcome" placeholder="نتیجه/عوارض (اختیاری)">
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> افزودن خدمت</button>
+        </form>
+        <table class="data-table" id="services-table">
+          <thead>
+            <tr>
+              <th>تاریخ</th>
+              <th>خدمت</th>
+              <th>ناحیه</th>
+              <th>واحد</th>
+              <th>مبلغ</th>
+              <th>پزشک/اپراتور</th>
+              <th>پیگیری</th>
+              <th>نتیجه</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn-secondary" data-close>بستن</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Photos Modal -->
+  <div class="modal" id="photos-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <header class="modal-header">
+        <h4 id="photos-title">تصاویر مشتری</h4>
+        <button class="modal-close" data-close>&times;</button>
+      </header>
+      <div class="modal-body">
+        <form id="photo-form" class="photo-form">
+          <input type="file" id="photo-input" accept="image/*" multiple>
+          <select id="photo-label">
+            <option value="قبل">قبل</option>
+            <option value="بعد">بعد</option>
+            <option value="مدارک">مدارک</option>
+            <option value="سایر">سایر</option>
+          </select>
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-upload"></i> افزودن تصاویر</button>
+        </form>
+        <div class="photo-grid" id="photo-grid"></div>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn-secondary" data-close>بستن</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/customers.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+  </script>
+
+  <script>
+    // Minimal patch v2: remove ONLY 'ثبت چک/اقساط' button/link; keep 'فروش اقساطی'
+    document.addEventListener('DOMContentLoaded', function(){
+      const isChecksButton = (el) => {
+        if (!el || !el.innerText) return false;
+        const t = el.innerText.replace(/\s+/g,' ').trim();
+        // must include both 'ثبت' and 'چک' (optionally 'اقساط'); this will NOT match 'فروش اقساطی'
+        return /ثبت/.test(t) && /چک/.test(t);
+      };
+      document.querySelectorAll('button, a').forEach(function(el){
+        if (isChecksButton(el)) {
+          if (el.tagName === 'A' && el.parentElement && el.parentElement.tagName === 'LI') {
+            el.parentElement.remove();
+          } else {
+            el.remove();
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>
+

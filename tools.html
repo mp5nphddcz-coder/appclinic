@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ابزار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f6aa5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- BRAND_REMOVAL_PATCH -->
+  <style>
+    /* Hide any logo image in top nav (mobile + desktop) and fix spacing */
+    .top-nav img,
+    .top-nav .logo,
+    .top-nav .brand-logo { display: none !important; }
+    .top-nav { gap: .5rem !important; justify-content: flex-start !important; }
+    .top-nav h2 { margin: 0 !important; }
+  </style>
+
+</head>
+<body>
+  <header class="top-nav">
+    <a href="index.html" class="brand"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+    <h2>ابزار</h2>
+  </header>
+
+  <main class="workspace">
+    <!-- Column 1 -->
+    <section class="panel" style="grid-column:1 / -1">
+      <h3>ابزار عمومی</h3>
+      <div class="form-grid">
+        <label>شاخص توده بدنی (BMI)
+          <div style="display:flex; gap:.5rem; align-items:center; margin-top:.3rem">
+            <input id="bmiWeight" type="number" placeholder="وزن (کیلوگرم)" style="flex:1">
+            <input id="bmiHeight" type="number" placeholder="قد (سانتی‌متر)" style="flex:1">
+            <button id="btnBMI" class="btn-primary" type="button">محاسبه</button>
+          </div>
+          <small id="bmiResult" style="color:#5c6b80"></small>
+        </label>
+
+        <label>مبدل قیمت (دلار ⇄ تومان)
+          <div style="display:flex; gap:.5rem; align-items:center; margin-top:.3rem">
+            <input id="usd" type="number" placeholder="USD" style="flex:1">
+            <input id="irrRate" type="number" placeholder="نرخ دلار (تومان)" style="flex:1">
+            <button id="btnToIrr" class="btn-primary" type="button">→ تومان</button>
+            <button id="btnToUsd" class="btn-primary" type="button">→ دلار</button>
+          </div>
+          <small id="fxResult" style="color:#5c6b80"></small>
+        </label>
+
+        <label>چک‌لیست اتاق خدمات
+          <div style="display:flex; gap:.5rem; align-items:center; margin-top:.3rem; flex-wrap:wrap">
+            <div id="checklist" style="display:flex; gap:1rem; flex-wrap:wrap"></div>
+            <button id="btnChecklistSave" class="btn-primary" type="button">ذخیره</button>
+            <button id="btnChecklistClear" class="btn-primary" type="button">پاک‌کردن</button>
+          </div>
+          <small style="color:#5c6b80">موارد انتخاب‌شده در مرورگر شما ذخیره می‌شود.</small>
+        </label>
+      </div>
+    </section>
+
+    <!-- Column 2 -->
+    <section class="panel" style="grid-column:1 / -1">
+      <h3>ابزار مدیریتی</h3>
+      <div class="form-grid">
+        <button id="btnTheme" class="btn-primary" type="button"><i class="fa-solid fa-moon"></i> تغییر تم (روشن/تیره)</button>
+        <button id="btnExport" class="btn-primary" type="button"><i class="fa-solid fa-download"></i> خروجی CSV از گزارش خدمات</button>
+        <button id="btnClearLS" class="btn-primary" type="button"><i class="fa-solid fa-broom"></i> پاک‌کردن داده‌های نمایشی</button>
+      </div>
+      <p style="color:#5c6b80;margin-top:.5rem">هشدار: پاک‌کردن داده‌های نمایشی فقط کلیدهای مربوط به داده‌های نمونه را حذف می‌کند.</p>
+    </section>
+
+    <!-- Column 3 -->
+    <section class="panel" style="grid-column:1 / -1">
+      <h3>ابزار ترکیبی</h3>
+      <div class="form-grid">
+        <label>یادداشت سریع
+          <textarea id="quickNote" placeholder="یادداشت خود را بنویسید..."></textarea>
+          <button id="btnSaveNote" class="btn-primary" type="button">ذخیره یادداشت</button>
+          <small id="noteInfo" style="color:#5c6b80"></small>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---- BMI ----
+    document.getElementById('btnBMI').addEventListener('click', ()=>{
+      const w = parseFloat(document.getElementById('bmiWeight').value||'0');
+      const hCm = parseFloat(document.getElementById('bmiHeight').value||'0');
+      if (!w || !hCm) { document.getElementById('bmiResult').textContent='ورودی نامعتبر'; return; }
+      const h = hCm/100;
+      const bmi = (w/(h*h)).toFixed(1);
+      let cat='نرمال';
+      if (bmi<18.5) cat='کمبود وزن'; else if (bmi<25) cat='نرمال'; else if (bmi<30) cat='اضافه وزن'; else cat='چاقی';
+      document.getElementById('bmiResult').textContent = 'BMI: '+bmi+' — '+cat;
+    });
+
+    // ---- FX Converter ----
+    const irr = (n)=> new Intl.NumberFormat('fa-IR').format(n);
+    document.getElementById('btnToIrr').addEventListener('click', ()=>{
+      const usd = parseFloat(document.getElementById('usd').value||'0');
+      const rate = parseFloat(document.getElementById('irrRate').value||'0');
+      if (!usd || !rate) { document.getElementById('fxResult').textContent='ورودی نامعتبر'; return; }
+      document.getElementById('fxResult').textContent = irr(usd*rate) + ' تومان';
+    });
+    document.getElementById('btnToUsd').addEventListener('click', ()=>{
+      const usd = parseFloat(document.getElementById('usd').value||'0');
+      const rate = parseFloat(document.getElementById('irrRate').value||'0');
+      if (!usd || !rate) { document.getElementById('fxResult').textContent='ورودی نامعتبر'; return; }
+      document.getElementById('fxResult').textContent = (usd/rate).toFixed(2) + ' USD';
+    });
+
+    // ---- Checklist ----
+    const defaultItems = ['سرنگ','پنبه','الکل','ژل','ماسک','دستکش'];
+    const keyChecklist='tools_checklist';
+    function renderChecklist(){
+      const holder=document.getElementById('checklist');
+      holder.innerHTML='';
+      const saved = JSON.parse(localStorage.getItem(keyChecklist)||'[]');
+      const items = [...new Set([...defaultItems, ...saved])];
+      items.forEach(text=>{
+        const id='chk_'+text;
+        const label=document.createElement('label');
+        label.style.display='flex'; label.style.alignItems='center'; label.style.gap='.4rem';
+        const input=document.createElement('input'); input.type='checkbox'; input.id=id; input.checked = saved.includes(text);
+        label.appendChild(input); label.appendChild(document.createTextNode(text));
+        holder.appendChild(label);
+      });
+    }
+    renderChecklist();
+    document.getElementById('btnChecklistSave').addEventListener('click',()=>{
+      const checked=[...document.querySelectorAll('#checklist input:checked')].map(i=>i.parentElement.textContent.trim());
+      localStorage.setItem(keyChecklist, JSON.stringify(checked));
+    });
+    document.getElementById('btnChecklistClear').addEventListener('click',()=>{
+      localStorage.removeItem(keyChecklist); renderChecklist();
+    });
+
+    // ---- Theme toggle ----
+    const keyTheme='tools_theme';
+    function applyTheme(){
+      const t=localStorage.getItem(keyTheme)||'light';
+      document.documentElement.style.filter = (t==='dark'?'invert(1) hue-rotate(180deg)':'none');
+    }
+    applyTheme();
+    document.getElementById('btnTheme').addEventListener('click',()=>{
+      const t=localStorage.getItem(keyTheme)==='dark'?'light':'dark';
+      localStorage.setItem(keyTheme,t); applyTheme();
+    });
+
+    // ---- Export CSV from serviceLogs ----
+    function exportCSV(){
+      const rows = JSON.parse(localStorage.getItem('serviceLogs')||'[]');
+      if (!rows.length){ alert('داده‌ای برای خروجی وجود ندارد.'); return; }
+      const head=['date','customer','service','operator','amount','note'];
+      const csv=[head.join(',')].concat(rows.map(r=>head.map(h=>`"${(r[h]??'').toString().replace(/"/g,'""')}"`).join(','))).join('\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='services-report.csv'; a.click(); URL.revokeObjectURL(a.href);
+    }
+    document.getElementById('btnExport').addEventListener('click', exportCSV);
+
+    // ---- Clear demo data ----
+    document.getElementById('btnClearLS').addEventListener('click',()=>{
+      ['serviceLogs','customers','tools_checklist','tools_theme'].forEach(k=>localStorage.removeItem(k));
+      alert('داده‌های نمایشی پاک شد.');
+    });
+
+    // ---- Quick note ----
+    const keyNote='tools_quick_note';
+    document.getElementById('quickNote').value = localStorage.getItem(keyNote)||'';
+    document.getElementById('btnSaveNote').addEventListener('click',()=>{
+      localStorage.setItem(keyNote, document.getElementById('quickNote').value||'');
+      document.getElementById('noteInfo').textContent='ذخیره شد';
+      setTimeout(()=>document.getElementById('noteInfo').textContent='',1500);
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+
+  <!-- GLOBAL_THEME_PATCH -->
+  <script>
+    (function(){
+      function applyTheme(){
+        try{
+          var t = localStorage.getItem('tools_theme') || 'light';
+          document.documentElement.style.filter = (t==='dark' ? 'invert(1) hue-rotate(180deg)' : 'none');
+        }catch(e){}
+      }
+      // Apply on load
+      document.addEventListener('DOMContentLoaded', applyTheme);
+      // Also update live if changed from another page
+      window.addEventListener('storage', function(ev){
+        if (ev && ev.key === 'tools_theme') applyTheme();
+      });
+      // Expose globally in case pages want to force apply
+      window.__applyGlobalTheme = applyTheme;
+    })();
+  </script>
+
+
+  <!-- BRAND_REMOVAL_JS -->
+  <script>
+    // Remove stray logo elements injected in headers to keep layout balanced
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.top-nav img, .top-nav .logo, .top-nav .brand-logo').forEach(el=>el.remove());
+      // Also remove any element in header that contains the brand text
+      const brandTexts = ['DR. MOHAMMAD JAVAD YARI','Dr. Mohammad Javad Yari','DR.MOHAMMAD JAVAD YARI','Dr.mohamadjavad.yarii'];
+      document.querySelectorAll('.top-nav *').forEach(el=>{
+        const t=(el.innerText||'').trim();
+        if (t && brandTexts.some(b=>t.indexOf(b) !== -1)) el.remove();
+      });
+    });
+  </script>
+
+  <script src="js/core.js"></script>
+
+  <script src="https://unpkg.com/pouchdb@8.0.1/dist/pouchdb.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+
+</body>
+</html>
